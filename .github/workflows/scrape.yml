@@ -1,0 +1,39 @@
+name: scrape
+# Started by the Denwix PC (gh_scrape.py) whenever the PC's own Google Maps scraper
+# is stalled on low RAM. Scrapes one batch with 6 parallel browsers and uploads the CSV;
+# the PC downloads it and loads it into leads.db.
+on:
+  workflow_dispatch:
+    inputs:
+      queries:
+        description: "Google Maps queries, one per line"
+        required: true
+      depth:
+        default: "8"
+      concurrency:
+        default: "6"
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Write queries
+        env:
+          QUERIES: ${{ inputs.queries }}
+        run: |
+          mkdir -p data && printf '%s\n' "$QUERIES" > data/queries.txt
+          wc -l data/queries.txt
+      - name: Scrape Google Maps
+        run: |
+          chmod 777 data
+          timeout 80m docker run --rm -v "$PWD/data:/data" gosom/google-maps-scraper:v1.19.0 \
+            -input /data/queries.txt -results /data/results.csv -email \
+            -depth ${{ inputs.depth }} -c ${{ inputs.concurrency }} -lang en \
+            -exit-on-inactivity 3m || echo "scraper exit $?"
+          touch data/results.csv
+          echo "rows: $(($(wc -l < data/results.csv) - 1))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: data/results.csv
+          retention-days: 7
