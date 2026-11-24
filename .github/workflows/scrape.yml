@@ -1,39 +1,52 @@
 name: scrape
-# Started by the Denwix PC (gh_scrape.py) whenever the PC's own Google Maps scraper
-# is stalled on low RAM. Scrapes one batch with 6 parallel browsers and uploads the CSV;
-# the PC downloads it and loads it into leads.db.
+# Fully automatic Google Maps scrape for Denwix outreach. Runs on its own every day (PC can
+# be off). Each run takes the next slice of queries.txt (rotates through the whole pool by
+# run number), scrapes with 6 parallel browsers, and uploads results.csv as an artifact.
+# The Denwix PC autopilot downloads every finished run into leads.db and mails the leads.
+# Private repo free budget = 2000 min/month -> one ~55 min run per day (~1750 min/month).
 on:
+  schedule:
+    - cron: "17 1 * * *"
   workflow_dispatch:
     inputs:
       queries:
-        description: "Google Maps queries, one per line"
-        required: true
-      depth:
-        default: "8"
-      concurrency:
-        default: "6"
+        description: "optional: queries, one per line (empty = next slice of queries.txt)"
+        required: false
+        default: ""
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 62
     steps:
-      - name: Write queries
+      - uses: actions/checkout@v4
+      - name: Pick queries
         env:
           QUERIES: ${{ inputs.queries }}
+          RUN: ${{ github.run_number }}
         run: |
-          mkdir -p data && printf '%s\n' "$QUERIES" > data/queries.txt
-          wc -l data/queries.txt
+          mkdir -p data
+          if [ -n "$QUERIES" ]; then
+            printf '%s\n' "$QUERIES" > data/queries.txt
+          else
+            BATCH=45
+            N=$(grep -c . queries.txt)
+            START=$(( ((RUN - 1) * BATCH) % N ))
+            grep . queries.txt | tail -n +$((START + 1)) | head -n $BATCH > data/queries.txt
+            [ $(wc -l < data/queries.txt) -lt $BATCH ] && grep . queries.txt | head -n $((BATCH - $(wc -l < data/queries.txt))) >> data/queries.txt
+          fi
+          echo "queries: $(wc -l < data/queries.txt), first: $(head -1 data/queries.txt)"
+          sudo chmod 777 data
       - name: Scrape Google Maps
         run: |
-          chmod 777 data
-          timeout 80m docker run --rm -v "$PWD/data:/data" gosom/google-maps-scraper:v1.19.0 \
+          timeout 52m docker run --rm -v "$PWD/data:/data" gosom/google-maps-scraper:v1.19.0 \
             -input /data/queries.txt -results /data/results.csv -email \
-            -depth ${{ inputs.depth }} -c ${{ inputs.concurrency }} -lang en \
-            -exit-on-inactivity 3m || echo "scraper exit $?"
-          touch data/results.csv
-          echo "rows: $(($(wc -l < data/results.csv) - 1))"
+            -depth 8 -c 6 -lang en -exit-on-inactivity 3m > scrape.log 2>&1 || echo "scraper stopped ($?)"
+          tail -3 scrape.log
+          if [ -f data/results.csv ]; then echo "rows: $(( $(wc -l < data/results.csv) - 1 ))"; else echo "rows: 0"; fi
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: results
           path: data/results.csv
-          retention-days: 7
+          if-no-files-found: ignore
+          retention-days: 14
