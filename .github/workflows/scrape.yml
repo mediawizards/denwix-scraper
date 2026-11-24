@@ -1,7 +1,7 @@
 name: scrape
 # Fully automatic Google Maps scrape for Denwix outreach. Runs on its own every day (PC can
 # be off). Each run takes the next slice of queries.txt (rotates through the whole pool by
-# run number), scrapes with 6 parallel browsers, and uploads results.csv as an artifact.
+# run number), scrapes with 8 parallel browsers, and uploads results.csv as an artifact.
 # The Denwix PC autopilot downloads every finished run into leads.db and mails the leads.
 # Private repo free budget = 2000 min/month -> one ~55 min run per day (~1750 min/month).
 on:
@@ -40,7 +40,7 @@ jobs:
         run: |
           timeout 52m docker run --rm -v "$PWD/data:/data" gosom/google-maps-scraper:v1.19.0 \
             -input /data/queries.txt -results /data/results.csv -email \
-            -depth 8 -c 6 -lang en -exit-on-inactivity 3m > scrape.log 2>&1 || echo "scraper stopped ($?)"
+            -depth 8 -c 8 -lang en -exit-on-inactivity 3m > scrape.log 2>&1 || echo "scraper stopped ($?)"
           tail -3 scrape.log
           if [ -f data/results.csv ]; then echo "rows: $(( $(wc -l < data/results.csv) - 1 ))"; else echo "rows: 0"; fi
       - uses: actions/upload-artifact@v4
