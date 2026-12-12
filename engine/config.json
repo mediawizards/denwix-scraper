@@ -1,0 +1,243 @@
+{
+  "send_enabled": true,
+  "alert_email": "admin@denwix.com",
+  "pc_off": {
+    "_note": "PC-off mode: tasks wake a hibernated PC; rehibernate.py puts it back after the job when idle.",
+    "rehibernate": true,
+    "idle_minutes": 10,
+    "wait_minutes": 45
+  },
+  "source": "osm",
+  "daily_limit": 0,
+  "weekly_ramp": [],
+  "delay_seconds": [
+    60,
+    240
+  ],
+  "max_bounce_rate": 0.1,
+  "sender_overrides": {
+    "devnovaofficiel@gmail.com": {
+      "_note": "Gmail daily limit hit 2026-11-08. 5/day for 7 days, then 10, 20, 35 weekly, then 50.",
+      "ramp_start": "2026-11-09",
+      "daily_ramp": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "weekly_ramp": [
+        10,
+        20,
+        35
+      ],
+      "daily_limit": 50
+    }
+  },
+  "verify": {
+    "enabled": true,
+    "send_statuses": [
+      "valid",
+      "catch_all",
+      "unverified"
+    ],
+    "remote_url": "",
+    "remote_token_file": "secrets/verifier_token.txt",
+    "mail_from": "hello@denwix.com",
+    "recheck_days": 14
+  },
+  "max_search_pages_per_run": 5,
+  "database": "leads.db",
+  "do_not_contact_dir": "G:/My Drive/emails",
+  "sent_list_file": "G:/My Drive/emails/Denwix outreach sent.txt",
+  "services_file": "services.json",
+  "skip_tlds": [
+    "de",
+    "at",
+    "ch",
+    "it",
+    "es",
+    "pl",
+    "dk",
+    "no",
+    "pt",
+    "gr",
+    "hu",
+    "ro",
+    "cz",
+    "sk",
+    "bg",
+    "hr",
+    "si",
+    "lt",
+    "lv",
+    "ee",
+    "lu",
+    "mt",
+    "cy"
+  ],
+  "queries": [
+    "amenity=restaurant|United Kingdom",
+    "amenity=restaurant|Ireland",
+    "amenity=restaurant|France",
+    "amenity=restaurant|Netherlands",
+    "amenity=restaurant|Belgium",
+    "amenity=restaurant|Sweden",
+    "amenity=restaurant|Finland"
+  ],
+  "sender": {
+    "name": "Denwix Team",
+    "company": "Denwix",
+    "email": "hello@denwix.com",
+    "postal_address": "F.B. Area Block 16, Water Pump, Yousuf Plaza E-37, Karachi, Pakistan",
+    "contact": [
+      "📧 Email: admin@denwix.com",
+      "💬 WhatsApp: +92 312 8299940",
+      "🌐 Website: https://denwix.com"
+    ]
+  },
+  "smtp": {
+    "host": "smtp.hostinger.com",
+    "port": 465,
+    "user": "hello@denwix.com",
+    "pass_file": "secrets/denwix-hello.pass.txt"
+  },
+  "imap": {
+    "host": "imap.hostinger.com",
+    "port": 993,
+    "user": "hello@denwix.com",
+    "pass_file": "secrets/denwix-hello.pass.txt"
+  },
+  "templates": [
+    {
+      "subject": "Google Maps listing for {name}",
+      "body": "Hi {name} team,\n\nWhen people look for somewhere to eat nearby, most of them start on Google Maps, so a complete Google Business Profile matters for a restaurant.\n\nAt Denwix we set up and optimize these profiles and build local citations. We can't promise a ranking, since nobody can, but we can make sure your listing is complete and accurate.\n\n👉 Details are here: https://denwix.com/services/search-engine-optimization/google-my-business-optimization/\n\nFor more information, contact us by email or WhatsApp below.\n\nThanks,"
+    },
+    {
+      "subject": "Quick question for {name}",
+      "body": "Hello,\n\nI found {domain} and wanted to ask: who looks after your restaurant's Google Maps listing?\n\nDenwix optimizes Google Business Profiles and local citations for small businesses, so hungry people nearby find correct details about you. We don't promise rankings, just careful work.\n\n👉 You can see what's included here: https://denwix.com/services/search-engine-optimization/google-my-business-optimization/\n\nIf this is useful, contact us by email or WhatsApp below and we'll share more.\n\nRegards,"
+    }
+  ],
+  "extra_senders": [
+    {
+      "email": "subhanidaniyal02@gmail.com",
+      "daily_limit": 50,
+      "weekly_ramp": [
+        10,
+        20,
+        35
+      ],
+      "smtp": {
+        "host": "smtp.gmail.com",
+        "port": 465,
+        "user": "subhanidaniyal02@gmail.com",
+        "pass_file": "secrets/gmail1.txt"
+      },
+      "imap": {
+        "host": "imap.gmail.com",
+        "port": 993,
+        "user": "subhanidaniyal02@gmail.com",
+        "pass_file": "secrets/gmail1.txt"
+      }
+    },
+    {
+      "email": "mediawizard786@gmail.com",
+      "daily_limit": 50,
+      "weekly_ramp": [
+        10,
+        20,
+        35
+      ],
+      "smtp": {
+        "host": "smtp.gmail.com",
+        "port": 465,
+        "user": "mediawizard786@gmail.com",
+        "pass_file": "secrets/gmail2.txt.txt"
+      },
+      "imap": {
+        "host": "imap.gmail.com",
+        "port": 993,
+        "user": "mediawizard786@gmail.com",
+        "pass_file": "secrets/gmail2.txt.txt"
+      }
+    },
+    {
+      "email": "zoomezebra@gmail.com",
+      "daily_limit": 50,
+      "weekly_ramp": [
+        10,
+        20,
+        35
+      ],
+      "smtp": {
+        "host": "smtp.gmail.com",
+        "port": 465,
+        "user": "zoomezebra@gmail.com",
+        "pass_file": "secrets/gmail3.txt.txt"
+      },
+      "imap": {
+        "host": "imap.gmail.com",
+        "port": 993,
+        "user": "zoomezebra@gmail.com",
+        "pass_file": "secrets/gmail3.txt.txt"
+      },
+      "templates": [
+        {
+          "subject": "{domain} on a phone",
+          "body": "Hi {name} team,\n\nMost people check a restaurant's website on their phone, often when they're already out and hungry. If the menu or booking page takes too long to open, many of them simply go somewhere else.\n\nAt Denwix we speed up WordPress websites: image compression, caching, cleaner scripts and Core Web Vitals fixes. We take a full backup first and send you before and after test results, so you can see exactly what changed. We don't promise a perfect PageSpeed score, only a real, measured improvement.\n\n👉 Details are here: https://denwix.com/services/website-speed-optimization/\n\nFor more information, contact us by email or WhatsApp below.\n\nThanks,"
+        },
+        {
+          "subject": "Quick question about {domain}",
+          "body": "Hello,\n\nQuick question: has anyone checked how fast {domain} opens on a mobile phone lately?\n\nSlow pages cost restaurants bookings, because people deciding where to eat rarely wait. Denwix optimizes WordPress sites for speed, covering images, caching, scripts and Core Web Vitals. Every job starts with a full backup and ends with before and after results.\n\n👉 You can see the plans here: https://denwix.com/services/website-speed-optimization/\n\nIf this is useful, contact us by email or WhatsApp below and we'll share more.\n\nRegards,"
+        }
+      ]
+    },
+    {
+      "email": "mediawizard20@gmail.com",
+      "daily_limit": 50,
+      "weekly_ramp": [
+        10,
+        20,
+        35
+      ],
+      "smtp": {
+        "host": "smtp.gmail.com",
+        "port": 465,
+        "user": "mediawizard20@gmail.com",
+        "pass_file": "secrets/gmail4.txt.txt"
+      },
+      "imap": {
+        "host": "imap.gmail.com",
+        "port": 993,
+        "user": "mediawizard20@gmail.com",
+        "pass_file": "secrets/gmail4.txt.txt"
+      },
+      "templates": [
+        {
+          "subject": "Instagram and Facebook posts for {name}",
+          "body": "Hi {name} team,\n\nRunning a restaurant leaves little time for social media, yet a lot of people check a place's Instagram or Facebook before they book a table.\n\nAt Denwix we handle that for you: regular posts with captions and hashtags, scheduling, and a simple report on how they did. We join your pages as an added team member, so you never share a password. We only do organic posts, we never buy followers, and we don't promise follower or sales numbers.\n\n👉 The smallest plan covers 7 days of posts on 2 platforms. Details are here: https://denwix.com/services/social-media-management/\n\nFor more information, contact us by email or WhatsApp below.\n\nThanks,"
+        },
+        {
+          "subject": "Quick question about {name}'s social pages",
+          "body": "Hello,\n\nQuick question: who posts for {name} on social media at the moment?\n\nIf it's hard to keep up, Denwix can take it over. We plan and write the posts, add captions and hashtags, schedule them, and send you a short report. You add us as a team member on your pages, so no passwords are shared. It's organic posting only, with no bought followers and no promised numbers.\n\n👉 You can see the plans here: https://denwix.com/services/social-media-management/\n\nIf this is useful, contact us by email or WhatsApp below and we'll share more.\n\nRegards,"
+        }
+      ]
+    }
+  ],
+  "gmaps": {
+    "exe": "gmaps_scraper/google-maps-scraper.exe",
+    "results": "gmaps_scraper/data/results.csv",
+    "queries_file": "gmaps_scraper/queries.txt",
+    "target_ready": 20000,
+    "batch": 30,
+    "max_queries_per_run": 0,
+    "exit_on_inactivity": "3m",
+    "depth": 8,
+    "concurrency": 1,
+    "lang": "en",
+    "backoff_seconds": 180,
+    "max_empty_batches": 6
+  }
+}

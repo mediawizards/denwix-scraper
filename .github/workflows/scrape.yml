@@ -2,8 +2,9 @@ name: scrape
 # Fully automatic Google Maps scrape for Denwix outreach. Runs on its own every day (PC can
 # be off). Each run takes the next slice of queries.txt (rotates through the whole pool by
 # run number), scrapes with 8 parallel browsers, and uploads results.csv as an artifact.
-# The Denwix PC autopilot downloads every finished run into leads.db and mails the leads.
-# Private repo free budget = 2000 min/month -> one ~55 min run per day (~1750 min/month).
+# The outreach workflow (cloud_run.py) loads every finished run into leads.db.
+# Private repo free budget = 2000 min/month, so it only scrapes while ready leads < 18000
+# (ready.txt on branch data-outreach); a manual run always scrapes.
 on:
   schedule:
     - cron: "17 1 * * *"
@@ -19,7 +20,19 @@ jobs:
     timeout-minutes: 62
     steps:
       - uses: actions/checkout@v4
+      - name: Need leads?
+        id: gate
+        run: |
+          READY=0
+          git fetch -q --depth=1 origin data-outreach && READY=$(git show origin/data-outreach:ready.txt 2>/dev/null || echo 0)
+          echo "ready leads: $READY"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${READY:-0}" -lt 18000 ]; then
+            echo "go=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=0" >> "$GITHUB_OUTPUT"; echo "enough leads - skipping today's scrape"
+          fi
       - name: Pick queries
+        if: steps.gate.outputs.go == '1'
         env:
           QUERIES: ${{ inputs.queries }}
           RUN: ${{ github.run_number }}
@@ -37,6 +50,7 @@ jobs:
           echo "queries: $(wc -l < data/queries.txt), first: $(head -1 data/queries.txt)"
           sudo chmod 777 data
       - name: Scrape Google Maps
+        if: steps.gate.outputs.go == '1'
         run: |
           timeout 52m docker run --rm -v "$PWD/data:/data" gosom/google-maps-scraper:v1.19.0 \
             -input /data/queries.txt -results /data/results.csv -email \
@@ -44,7 +58,7 @@ jobs:
           tail -3 scrape.log
           if [ -f data/results.csv ]; then echo "rows: $(( $(wc -l < data/results.csv) - 1 ))"; else echo "rows: 0"; fi
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.gate.outputs.go == '1'
         with:
           name: results
           path: data/results.csv

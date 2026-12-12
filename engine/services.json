@@ -1,0 +1,174 @@
+{
+  "_note": "Each Gmail gets ONE service. Gmails in config.json keep the service they already pitch; every new secrets/gmailN file gets the next free service from this list, in order. Who has which service is saved in service_assignments.json.",
+  "services": [
+    {
+      "key": "gmb",
+      "url": "https://denwix.com/services/search-engine-optimization/google-my-business-optimization/",
+      "templates": []
+    },
+    {
+      "key": "speed",
+      "url": "https://denwix.com/services/website-speed-optimization/",
+      "templates": []
+    },
+    {
+      "key": "social",
+      "url": "https://denwix.com/services/social-media-management/",
+      "templates": []
+    },
+    {
+      "key": "on-page-seo",
+      "url": "https://denwix.com/services/search-engine-optimization/on-page-seo/",
+      "templates": [
+        {
+          "subject": "How {domain} shows up in Google",
+          "body": "Hi {name} team,\n\nWhen someone searches for a place to eat, Google shows a page title and a short description from your website. If those are missing or vague, people often scroll past to the next restaurant.\n\nAt Denwix we fix that page by page: clear titles and meta descriptions, tidy headings, image alt text and lighter images. We write for people first and never stuff keywords. We can't promise a ranking, since nobody honestly can, but your pages will be clearer to both visitors and Google.\n\n👉 Plans start at 5 pages. Details are here: https://denwix.com/services/search-engine-optimization/on-page-seo/\n\nFor more information, contact us by email or WhatsApp below.\n\nThanks,"
+        },
+        {
+          "subject": "Quick question about {domain}",
+          "body": "Hello,\n\nQuick question: has anyone looked at how {domain} appears in Google search results lately?\n\nMany restaurant sites have the same title on every page, or no description at all, so the search result says very little. Denwix improves on-page SEO for small businesses: titles, descriptions, headings and image alt text. It's honest work with no promised rankings.\n\n👉 You can see the plans here: https://denwix.com/services/search-engine-optimization/on-page-seo/\n\nIf this is useful, contact us by email or WhatsApp below and we'll share more.\n\nRegards,"
+        }
+      ]
+    },
+    {
+      "key": "technical-seo-audit",
+      "url": "https://denwix.com/services/technical-seo-audit/",
+      "templates": [
+        {
+          "subject": "A health check for {domain}",
+          "body": "Hi {name} team,\n\nA restaurant website can look fine on the outside and still have hidden problems: pages Google can't index, broken links, a missing sitemap or slow loading. Those problems quietly keep people from finding your menu.\n\nDenwix runs technical SEO audits. You get a PDF report in plain words with a list of fixes in order of priority, so you know what matters first. We use honest methods only and don't promise rankings, because those depend on Google.\n\n👉 Details are here: https://denwix.com/services/technical-seo-audit/\n\nFor more information, contact us by email or WhatsApp below.\n\nThanks,"
+        },
+        {
+          "subject": "Is Google reading {domain} properly?",
+          "body": "Hello,\n\nQuick question: has {domain} had a technical check-up recently?\n\nSmall issues like blocked pages, redirect loops or a broken sitemap can stop Google from showing a restaurant's pages. Denwix audits websites for speed, indexing, sitemaps and on-page issues, then hands you a clear report and a priority fix list.\n\n👉 You can see what's included here: https://denwix.com/services/technical-seo-audit/\n\nIf this is useful, contact us by email or WhatsApp below and we'll share more.\n\nRegards,"
+        }
+      ]
+    },
+    {
+      "key": "schema-markup",
+      "url": "https://denwix.com/services/schema-markup/",
+      "templates": [
+        {
+          "subject": "Opening hours and menu details for {name} in Google",
+          "body": "Hi {name} team,\n\nSchema markup is a small piece of code that tells Google exactly what your page shows: that you're a restaurant, your address, your opening hours and your menu. It helps search engines understand your site without guessing.\n\nAt Denwix we add and test this markup, and every plan also covers basic technical SEO such as the sitemap, robots.txt and HTTPS. We only mark up what's really on your pages, so we never invent ratings or reviews, and we can't promise how Google will display your site.\n\n👉 Details are here: https://denwix.com/services/schema-markup/\n\nFor more information, contact us by email or WhatsApp below.\n\nThanks,"
+        },
+        {
+          "subject": "Quick question about {domain} and Google",
+          "body": "Hello,\n\nQuick question: does {domain} use schema markup for its restaurant details?\n\nMany restaurant sites don't, which leaves Google to guess things like opening hours and location. Denwix adds structured data that matches what your pages already show, tests every page, and tidies up the sitemap and robots.txt as well.\n\n👉 You can see the plans here: https://denwix.com/services/schema-markup/\n\nIf this is useful, contact us by email or WhatsApp below and we'll share more.\n\nRegards,"
+        }
+      ]
+    },
+    {
+      "key": "google-ads",
+      "url": "https://denwix.com/services/google-ads-management/",
+      "templates": [
+        {
+          "subject": "Google Ads for {name}",
+          "body": "Hi {name} team,\n\nGoogle Ads can put a restaurant in front of people searching nearby right now, but a badly set up campaign spends money on the wrong clicks.\n\nDenwix sets up and manages Google Ads campaigns: keyword research with a negative keyword list, ad copy, conversion tracking and ongoing management. You set the daily budget and we never go above it, and your ad spend is billed by Google directly. We can't promise more sales or cheaper clicks, because no honest agency can.\n\n👉 Details are here: https://denwix.com/services/google-ads-management/\n\nFor more information, contact us by email or WhatsApp below.\n\nThanks,"
+        },
+        {
+          "subject": "Quick question about ads for {name}",
+          "body": "Hello,\n\nQuick question: does {name} run any Google Ads at the moment?\n\nIf you do, Denwix can check the setup and manage it. If you don't, we can build a careful first campaign with proper tracking, so you can see what the money brings in. You keep control of the budget the whole time.\n\n👉 You can see the plans here: https://denwix.com/services/google-ads-management/\n\nIf this is useful, contact us by email or WhatsApp below and we'll share more.\n\nRegards,"
+        }
+      ]
+    },
+    {
+      "key": "ai-seo",
+      "url": "https://denwix.com/services/search-engine-optimization/ai-visibility-seo/",
+      "templates": [
+        {
+          "subject": "Does ChatGPT know about {name}?",
+          "body": "Hi {name} team,\n\nMore people now ask AI assistants like ChatGPT, Gemini or Claude where to eat. Those tools can only suggest restaurants whose websites they can read and understand.\n\nDenwix helps with that: answer-ready content, FAQ and map markup that matches your real pages, and making sure AI crawlers are allowed to read your site. Each plan aims for a target AI visibility score, but it's a target and not a guarantee, since AI answers change all the time.\n\n👉 Details are here: https://denwix.com/services/search-engine-optimization/ai-visibility-seo/\n\nFor more information, contact us by email or WhatsApp below.\n\nThanks,"
+        },
+        {
+          "subject": "Quick question about {domain} and AI search",
+          "body": "Hello,\n\nQuick question: have you ever asked ChatGPT to recommend a restaurant like yours, and checked whether {name} comes up?\n\nAI assistants pick answers from sites they can read clearly. Denwix prepares websites for AI search with clear answers, honest structured data and open access for AI crawlers. We never add reviews or answers your pages don't show.\n\n👉 You can see the plans here: https://denwix.com/services/search-engine-optimization/ai-visibility-seo/\n\nIf this is useful, contact us by email or WhatsApp below and we'll share more.\n\nRegards,"
+        }
+      ]
+    },
+    {
+      "key": "content",
+      "url": "https://denwix.com/services/content-marketing/",
+      "templates": [
+        {
+          "subject": "Fresh words for {domain}",
+          "body": "Hi {name} team,\n\nA restaurant's website often has a menu and not much else, so there is little for Google to show and little to tempt a new guest. A clear page about your food, your story or private dining can change that.\n\nDenwix writes website content for small businesses, with keyword and competitor research and on-page SEO included in every package. We write for people first, never pad pages to hit a word count, and revise until you're happy with it.\n\n👉 Details are here: https://denwix.com/services/content-marketing/\n\nFor more information, contact us by email or WhatsApp below.\n\nThanks,"
+        },
+        {
+          "subject": "Quick question about the pages on {domain}",
+          "body": "Hello,\n\nQuick question: who writes the text on {domain}?\n\nIf it hasn't been updated in a while, Denwix can help. We research what people search for, then write clear pages about your restaurant, menu or events, with the basic SEO already done. Every order comes with revisions.\n\n👉 You can see the plans here: https://denwix.com/services/content-marketing/\n\nIf this is useful, contact us by email or WhatsApp below and we'll share more.\n\nRegards,"
+        }
+      ]
+    },
+    {
+      "key": "cro",
+      "url": "https://denwix.com/services/conversion-rate-optimization/",
+      "templates": [
+        {
+          "subject": "More bookings from {domain}",
+          "body": "Hi {name} team,\n\nPeople visit a restaurant website for a few things: the menu, the opening hours and a way to book. If any of those are hard to find, some visitors simply leave.\n\nDenwix records a video review of your website and walks through what makes it easier or harder for a visitor to book or order, with clear ideas you can act on. We never ask for your password and we don't promise a sales number, but you get a careful review in plain words.\n\n👉 Details are here: https://denwix.com/services/conversion-rate-optimization/\n\nFor more information, contact us by email or WhatsApp below.\n\nThanks,"
+        },
+        {
+          "subject": "Quick question about bookings on {domain}",
+          "body": "Hello,\n\nQuick question: how easy is it to book a table on {domain} from a phone?\n\nSmall things, like a hidden booking button or a menu that won't open, cost restaurants guests every day. Denwix reviews websites by video, step by step, and sends practical ideas to turn more visitors into bookings.\n\n👉 You can see the plans here: https://denwix.com/services/conversion-rate-optimization/\n\nIf this is useful, contact us by email or WhatsApp below and we'll share more.\n\nRegards,"
+        }
+      ]
+    },
+    {
+      "key": "keyword-research",
+      "url": "https://denwix.com/services/keyword-research/",
+      "templates": [
+        {
+          "subject": "What people search before they find {name}",
+          "body": "Hi {name} team,\n\nPeople don't search for a restaurant by name until they know it. First they type things like the type of food plus the area. If your website doesn't use those words, Google has little reason to show it.\n\nDenwix finds the keywords that fit your restaurant, then spends a month putting them to work with on-page and off-page SEO. Keywords go where they read naturally, never forced into every line. Rankings depend on Google, so we don't promise them.\n\n👉 Details are here: https://denwix.com/services/keyword-research/\n\nFor more information, contact us by email or WhatsApp below.\n\nThanks,"
+        },
+        {
+          "subject": "Quick question about searches for {domain}",
+          "body": "Hello,\n\nQuick question: do you know which Google searches bring people to {domain}?\n\nDenwix researches the searches that matter for a restaurant like yours, picks realistic keywords, and then works on them for a month on and off your site. You get a clear list of what we chose and why.\n\n👉 You can see the plans here: https://denwix.com/services/keyword-research/\n\nIf this is useful, contact us by email or WhatsApp below and we'll share more.\n\nRegards,"
+        }
+      ]
+    },
+    {
+      "key": "monthly-seo",
+      "url": "https://denwix.com/services/search-engine-optimization/monthly-seo-packages/",
+      "templates": [
+        {
+          "subject": "A month of SEO for {domain}",
+          "body": "Hi {name} team,\n\nLinks from other websites are one of the ways Google judges how much to trust a site. Building them by hand takes time a busy restaurant rarely has.\n\nDenwix offers monthly SEO packages: relevant links added gradually over 14 to 30 days, with varied anchors and a backlink review. We pick sites that make sense for your topic, follow Google's link rules, and never promise a ranking position.\n\n👉 Details are here: https://denwix.com/services/search-engine-optimization/monthly-seo-packages/\n\nFor more information, contact us by email or WhatsApp below.\n\nThanks,"
+        },
+        {
+          "subject": "Quick question about SEO for {name}",
+          "body": "Hello,\n\nQuick question: is anyone working on SEO for {domain} each month?\n\nDenwix runs simple monthly packages that build relevant links at a steady pace and show you how to track the results. It's honest work, with no promised rankings and no spam links.\n\n👉 You can see the plans here: https://denwix.com/services/search-engine-optimization/monthly-seo-packages/\n\nIf this is useful, contact us by email or WhatsApp below and we'll share more.\n\nRegards,"
+        }
+      ]
+    },
+    {
+      "key": "link-building",
+      "url": "https://denwix.com/services/search-engine-optimization/link-building/",
+      "templates": [
+        {
+          "subject": "Links to {domain}",
+          "body": "Hi {name} team,\n\nWhen good websites link to a restaurant, Google takes it as a sign the place is worth showing. Most small restaurants have very few of these links.\n\nDenwix builds links carefully: we first audit the links you already have and look at your competitors, then build links from relevant sites with natural anchors. We never use hacked sites or hidden links, and we never promise a ranking position.\n\n👉 Details are here: https://denwix.com/services/search-engine-optimization/link-building/\n\nFor more information, contact us by email or WhatsApp below.\n\nThanks,"
+        },
+        {
+          "subject": "Quick question about links to {domain}",
+          "body": "Hello,\n\nQuick question: do you know how many other websites link to {domain}?\n\nDenwix checks your current links, compares them with nearby competitors and then builds new ones the honest way. You get a list of live links you can open and check yourself.\n\n👉 You can see the plans here: https://denwix.com/services/search-engine-optimization/link-building/\n\nIf this is useful, contact us by email or WhatsApp below and we'll share more.\n\nRegards,"
+        }
+      ]
+    },
+    {
+      "key": "international-seo",
+      "url": "https://denwix.com/services/international-seo/",
+      "templates": [
+        {
+          "subject": "{domain} for visitors from abroad",
+          "body": "Hi {name} team,\n\nMany restaurants get guests from abroad, and some have their website in more than one language. When the language versions aren't linked correctly, Google may show the wrong one to a visitor.\n\nDenwix sets this up properly with hreflang tags, hreflang sitemaps and the technical fixes around them, and every plan includes basic technical SEO. Correct tags help Google pick the right page, but we don't promise rankings in any country.\n\n👉 Details are here: https://denwix.com/services/international-seo/\n\nFor more information, contact us by email or WhatsApp below.\n\nThanks,"
+        },
+        {
+          "subject": "Quick question about languages on {domain}",
+          "body": "Hello,\n\nQuick question: does {domain} have pages in more than one language?\n\nIf it does, Denwix can check that each version is linked correctly, so tourists and locals each see the right one in Google. If it doesn't yet, we can advise on setting it up the right way.\n\n👉 You can see the plans here: https://denwix.com/services/international-seo/\n\nIf this is useful, contact us by email or WhatsApp below and we'll share more.\n\nRegards,"
+        }
+      ]
+    }
+  ]
+}

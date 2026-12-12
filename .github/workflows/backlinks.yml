@@ -1,0 +1,54 @@
+name: backlinks
+# Denwix link-building emails from admin@denwix.com (Hostinger SMTP), moved off the PC 2026-12-12.
+# Short sessions (BL_SESSION_MIN) because Actions minutes count while waiting between emails.
+# State = encrypted bundle on branch data-backlinks; reads the outreach do-not-contact lists.
+on:
+  schedule:
+    - cron: "30 5 * * *"    # 10:30 PKT
+    - cron: "30 10 * * *"   # 15:30 PKT
+  workflow_dispatch:
+concurrency:
+  group: data-backlinks
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Asia/Karachi
+      DATA_KEY: ${{ secrets.DATA_KEY }}
+      DENWIX_CLOUD: "1"
+      BL_SESSION_MIN: "15"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Get data
+        id: unpack
+        run: |
+          git fetch -q --depth=1 origin data-backlinks data-outreach
+          mkdir -p data
+          git show origin/data-backlinks:backlinks.bin > data/backlinks.bin
+          git show origin/data-outreach:outreach.bin > data/outreach.bin
+          bash engine/bundle.sh unpack outreach
+          bash engine/bundle.sh unpack backlinks
+      - name: Run
+        run: |
+          cd engine/backlinks
+          rm -f run.lock
+          python -u backlinks.py run
+          cat STATUS.txt | head -12
+      - name: Save data
+        if: always() && steps.unpack.outcome == 'success'
+        run: |
+          rm -f data/outreach.bin
+          bash engine/bundle.sh pack backlinks
+          cd data
+          git init -q -b data-backlinks
+          git add -A
+          git -c user.name=denwix-bot -c user.email=bot@users.noreply.github.com commit -qm "data $(date +%F_%H%M)"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data-backlinks

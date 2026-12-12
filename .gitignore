@@ -1,0 +1,4 @@
+engine/**/__pycache__/
+engine/**/*.db
+engine/**/secrets/
+data/
