@@ -9,6 +9,11 @@ on:
     - cron: "0 6 * * *"     # 11:00 PKT: fresh plans before the 1 PM send
     - cron: "30 18 * * *"   # 23:30 PKT: after the day's sends
   workflow_dispatch:
+    inputs:
+      full_plans:
+        description: "re-upload all 7 days of plans to the hub"
+        type: boolean
+        default: false
 concurrency:
   group: data-outreach
   cancel-in-progress: false
@@ -23,6 +28,7 @@ jobs:
       TZ: Asia/Karachi
       DATA_KEY: ${{ secrets.DATA_KEY }}
       GH_TOKEN: ${{ github.token }}
+      FULL_PLANS: ${{ inputs.full_plans && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

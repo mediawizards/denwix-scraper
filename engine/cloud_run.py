@@ -199,6 +199,10 @@ def verify(cfg, db):
 
 
 def plans(cfg, db):
+    if os.environ.get("FULL_PLANS") == "1":      # manual run option: re-send every plan to the hub
+        st = cloud_backup.load_state()
+        st["full_upload"] = 0
+        cloud_backup.save_state(st)
     cloud_backup.upload_plans(o, cfg, db)
 
 
