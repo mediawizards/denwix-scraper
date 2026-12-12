@@ -95,6 +95,25 @@ def cloud_sync(cfg, db):
     cloud_backup.sync_back(o, cfg, db)
 
 
+def bounce_sync(cfg, db):
+    """Bounces the Gmail mailboxes caught themselves (bounce-scanner Apps Script) -> leads.db."""
+    s = load_state()
+    after = int(s.get("bseq", 0))
+    out = cloud_backup.call("bouncelog", after=after) or {}
+    recs = out.get("records", [])
+    marked = 0
+    for r in recs:
+        row = db.execute("SELECT domain FROM leads WHERE lower(email)=?", (r["to"].lower(),)).fetchone()
+        if row:
+            marked += db.execute("UPDATE leads SET status='bounced' WHERE domain=? AND status='sent'",
+                                 (row["domain"],)).rowcount
+    db.commit()
+    s = load_state()
+    s["bseq"] = max(int(out.get("bseq", after) or after), after)
+    save_state(s)
+    log(f"bounces: {len(recs)} reported by the Gmail mailboxes, {marked} leads marked bounced")
+
+
 def mail_sync(cfg, db):
     accts = o.accounts(cfg)
     main = accts[0]
@@ -314,6 +333,7 @@ def main():
     log("=" * 50 + " cloud run start")
     step("dnc", sync_dnc, issues, cfg)
     step("cloud_sync", cloud_sync, issues, cfg, db)
+    step("bounce_sync", bounce_sync, issues, cfg, db)
     step("mail_sync", mail_sync, issues, cfg, db)
     step("scrape_ingest", ingest_scrapes, issues, cfg, db)
     step("cleanup", cleanup, issues)
