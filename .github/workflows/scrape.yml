@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 62
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Need leads?
         id: gate
         run: |
@@ -57,7 +57,7 @@ jobs:
             -depth 8 -c 8 -lang en -exit-on-inactivity 3m > scrape.log 2>&1 || echo "scraper stopped ($?)"
           tail -3 scrape.log
           if [ -f data/results.csv ]; then echo "rows: $(( $(wc -l < data/results.csv) - 1 ))"; else echo "rows: 0"; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && steps.gate.outputs.go == '1'
         with:
           name: results
