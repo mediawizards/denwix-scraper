@@ -163,6 +163,15 @@ def ingest_scrapes(cfg, db):
                 log(f"scrape run {rid}: download failed, next run: {e}")
                 continue
         csvf = out / "results.csv"
+        binf = out / "results.bin"
+        if binf.exists():        # encrypted by scrape.yml (the repo is public)
+            p = subprocess.run(["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-iter", "200000",
+                                "-pass", "env:DATA_KEY", "-in", str(binf), "-out", str(csvf)],
+                               capture_output=True, text=True, timeout=300)
+            if p.returncode != 0:
+                csvf.unlink(missing_ok=True)
+                log(f"scrape run {rid}: could not decrypt results, next run")
+                continue
         if csvf.exists():
             counts = gmaps_harvest.ingest(cfg, db, csvf)
             rows = sum(counts.values())

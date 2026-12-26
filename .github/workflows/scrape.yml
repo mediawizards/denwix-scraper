@@ -55,12 +55,20 @@ jobs:
           timeout 52m docker run --rm -v "$PWD/data:/data" gosom/google-maps-scraper:v1.19.0 \
             -input /data/queries.txt -results /data/results.csv -email \
             -depth 8 -c 8 -lang en -exit-on-inactivity 3m > scrape.log 2>&1 || echo "scraper stopped ($?)"
-          tail -3 scrape.log
           if [ -f data/results.csv ]; then echo "rows: $(( $(wc -l < data/results.csv) - 1 ))"; else echo "rows: 0"; fi
+      # Public repo = anyone can download artifacts, so the leads are encrypted like the data bundles.
+      - name: Encrypt results
+        if: always() && steps.gate.outputs.go == '1'
+        env:
+          DATA_KEY: ${{ secrets.DATA_KEY }}
+        run: |
+          [ -n "$DATA_KEY" ] || { echo "DATA_KEY missing"; exit 1; }
+          [ -f data/results.csv ] || exit 0
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:DATA_KEY -in data/results.csv -out data/results.bin
       - uses: actions/upload-artifact@v7
         if: always() && steps.gate.outputs.go == '1'
         with:
           name: results
-          path: data/results.csv
+          path: data/results.bin
           if-no-files-found: ignore
           retention-days: 14

@@ -6,7 +6,7 @@
  * A mailbox joins by opening this project's web app link once and clicking Allow.
  */
 var KEY = 'OMQMqKejYZ6H-KGr6ghgZMK-0lh60C7MpyxWlOKLdVA';
-var HUB_URL = 'https://script.google.com/macros/s/AKfycby4RxynCZ3lTKzxHL0M0tWxCF2Fsm-HuXcDEip0OZu0TClMutZvTUiBiU9hm7OO9XfasA/exec';
+var HUB_URL = ''; // set only in the Apps Script project, never in this repo
 
 function hub_(payload) {
   payload.key = KEY;

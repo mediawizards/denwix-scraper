@@ -41,11 +41,17 @@ jobs:
           mkdir -p data
           git show origin/data-outreach:outreach.bin > data/outreach.bin
           bash engine/bundle.sh unpack outreach
+      - name: Private config
+        env:
+          OUTREACH_CONFIG: ${{ secrets.OUTREACH_CONFIG }}
+        run: printf '%s' "$OUTREACH_CONFIG" > engine/config.json && python -c "import json;json.load(open('engine/config.json',encoding='utf-8'))"
+      # Public repo = public logs: details go only to cloud.log (inside the encrypted bundle).
       - name: Run
         run: |
           cd engine
-          python -u cloud_run.py 2>&1 | tee -a cloud.log
-          exit ${PIPESTATUS[0]}
+          code=0; python -u cloud_run.py >> cloud.log 2>&1 || code=$?
+          echo "finished with exit code $code, ready leads: $(cat ../ready.txt 2>/dev/null || echo ?)"
+          exit $code
       - name: Keep the other workflows switched on
         if: always()
         run: |

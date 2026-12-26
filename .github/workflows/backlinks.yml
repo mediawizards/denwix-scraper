@@ -40,8 +40,11 @@ jobs:
         run: |
           cd engine/backlinks
           rm -f run.lock
-          python -u backlinks.py run
-          cat STATUS.txt | head -12
+          # public logs: details stay in backlinks.log (inside the encrypted bundle)
+          code=0; python -u backlinks.py run > run.out 2>&1 || code=$?
+          [ $code -eq 0 ] || cat run.out >> backlinks.log
+          echo "finished with exit code $code"
+          exit $code
       - name: Save data
         if: always() && steps.unpack.outcome == 'success'
         run: |
