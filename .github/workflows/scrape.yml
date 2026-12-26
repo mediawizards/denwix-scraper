@@ -3,11 +3,12 @@ name: scrape
 # be off). Each run takes the next slice of queries.txt (rotates through the whole pool by
 # run number), scrapes with 8 parallel browsers, and uploads results.csv as an artifact.
 # The outreach workflow (cloud_run.py) loads every finished run into leads.db.
-# Private repo free budget = 2000 min/month, so it only scrapes while ready leads < 18000
+# Twice a day. It only scrapes while ready leads < 18000
 # (ready.txt on branch data-outreach); a manual run always scrapes.
 on:
   schedule:
-    - cron: "17 1 * * *"
+    - cron: "17 1 * * *"    # 06:17 PKT
+    - cron: "17 13 * * *"   # 18:17 PKT, second slice (18 mailboxes send up to 900/day)
   workflow_dispatch:
     inputs:
       queries:
