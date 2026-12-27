@@ -52,6 +52,9 @@ jobs:
           code=0; python -u cloud_run.py >> cloud.log 2>&1 || code=$?
           echo "finished with exit code $code, ready leads: $(cat ../ready.txt 2>/dev/null || echo ?)"
           exit $code
+      - name: Time per step
+        if: always()
+        run: cat steps.txt || true
       - name: Keep the other workflows switched on
         if: always()
         run: |

@@ -47,6 +47,8 @@ STATUS = HERE / "STATUS.txt"
 OSM_TARGET = 3000          # OSM top-up only when the bank is this low (Google Maps is the main source)
 VERIFY_DAYS = 14           # domain checks are redone after this many days
 VERIFY_MAX = 4000          # per run, to keep the job short
+VERIFY_MINUTES = 15        # then stop: what is checked is saved, the rest continues next run
+VERIFY_BATCH = 120
 LOW_READY = 2000
 MAILBOX_SILENT_H = 36      # a mailbox trigger that has not checked in for this long is dead
 REMIND_DAYS = 7
@@ -69,6 +71,10 @@ def save_state(s):
 
 
 def step(name, fn, issues, *a):
+    started = time.time()
+    # steps.txt is printed in the public log: step names and seconds only, never details
+    with open(HERE.parent / "steps.txt", "a", encoding="utf-8") as f:
+        f.write(f"{dt.datetime.now():%H:%M:%S} {name} started\n")
     try:
         return fn(*a)
     except Exception as e:  # one broken step never stops the rest
@@ -76,6 +82,9 @@ def step(name, fn, issues, *a):
         traceback.print_exc()
         issues.append(("err_" + name, f"{name} step fail hua: {type(e).__name__}: {str(e)[:200]}"))
         return None
+    finally:
+        with open(HERE.parent / "steps.txt", "a", encoding="utf-8") as f:
+            f.write(f"{dt.datetime.now():%H:%M:%S} {name} took {time.time() - started:.0f}s\n")
 
 
 # ------------------------------------------------------------------ steps
@@ -213,17 +222,25 @@ def verify(cfg, db):
     cut = (dt.datetime.now() - dt.timedelta(days=VERIFY_DAYS)).isoformat(timespec="seconds")
     leads = db.execute("SELECT * FROM leads WHERE status='ready' AND (verified_at IS NULL OR verified_at < ?) "
                        "ORDER BY found_at LIMIT ?", (cut, VERIFY_MAX)).fetchall()
-    todo = []
-    for lead in leads:
-        pre = o.verify_precheck(cfg, db, lead)
-        if pre:
-            o.verify_apply(cfg, db, lead, pre, quiet=True)
-        else:
-            todo.append(lead)
-    log(f"verify: checking {len(todo)} new/old leads")
-    if todo:
-        for lead, res in zip(todo, o.verifier(cfg).check_many([l["email"] for l in todo])):
-            o.verify_apply(cfg, db, lead, res, quiet=True)
+    log(f"verify: checking up to {len(leads)} new/old leads (max {VERIFY_MINUTES} min)")
+    stop = time.time() + VERIFY_MINUTES * 60
+    done = 0
+    # Small batches, each saved at once: a slow DNS day costs time, never the whole run or its results.
+    for i in range(0, len(leads), VERIFY_BATCH):
+        if time.time() > stop:
+            log(f"verify: time is up after {done} leads, the rest continues next run")
+            break
+        batch, todo = leads[i:i + VERIFY_BATCH], []
+        for lead in batch:
+            pre = o.verify_precheck(cfg, db, lead)
+            if pre:
+                o.verify_apply(cfg, db, lead, pre, quiet=True)
+            else:
+                todo.append(lead)
+        if todo:
+            for lead, res in zip(todo, o.verifier(cfg).check_many([l["email"] for l in todo])):
+                o.verify_apply(cfg, db, lead, res, quiet=True)
+        done += len(batch)
 
 
 def plans(cfg, db):
