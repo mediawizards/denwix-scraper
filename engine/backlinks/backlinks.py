@@ -13,6 +13,8 @@ import concurrent.futures as cf
 import csv
 import datetime as dt
 import email
+import email.errors
+import email.header
 import email.message
 import base64
 import email.utils
@@ -698,7 +700,7 @@ def replenish(cfg, db, dnc, want):
     return ready_count(db)
 
 
-def send_due(cfg, db, st, dnc=None):
+def send_due(cfg, db, st, dnc=None, followups=True):
     """Send toward today's limit in one sitting. Keeps going, with a human-like gap between
     emails, until the daily limit is reached, the time budget (session_minutes) runs out, or
     nothing is left to send - so one PC-on window covers the day. Whatever is left is picked up
@@ -718,7 +720,7 @@ def send_due(cfg, db, st, dnc=None):
         replenish(cfg, db, dnc, min(left, 15))  # keep prepared emails ahead of sending
         jobs = [("follow", r) for r in db.execute(
             "SELECT * FROM p WHERE status='sent' AND sent_at<? AND followup<>'' ORDER BY sent_at LIMIT ?",
-            (cutoff, max(1, left // 3)))]
+            (cutoff, max(1, left // 3)))] if followups else []
         jobs += [("first", r) for r in db.execute(
             "SELECT * FROM p WHERE status='qualified' AND body IS NOT NULL ORDER BY (dead_link<>'') DESC, id LIMIT ?", (left,))]
         if not jobs:
@@ -781,51 +783,128 @@ def msg_text(msg):
     return str(msg.get_payload())[:5000]
 
 
+MSGID_RE = re.compile(r"<[^<>\s]+>")
+RE_PREFIX = re.compile(r"^\s*((re|aw|sv|antw|rv|res|ref|rif)\s*(\[\d+\])?\s*:\s*)+", re.I)
+
+
+def plain_subject(value):
+    """Decoded subject without line folds; the second value tells whether it had a reply prefix."""
+    try:
+        text = str(email.header.make_header(email.header.decode_header(str(value or ""))))
+    except (LookupError, UnicodeError, ValueError, email.errors.HeaderParseError):
+        text = str(value or "")
+    text = " ".join(text.split())
+    bare = RE_PREFIX.sub("", text)
+    return bare.lower(), bare != text
+
+
+def reply_folders(conn):
+    """Every folder a reply can sit in. Replies also land in Spam, or are moved to Trash or a folder
+    by hand before the next run, so INBOX alone is not enough. Sent and Drafts hold only our own mail."""
+    names = ["INBOX"]
+    _, boxes = conn.list()
+    for raw in boxes or []:
+        line = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else ""
+        m = re.match(r'\((.*?)\)\s+(?:"[^"]*"|NIL)\s+(?:"((?:[^"\\]|\\.)*)"|(\S+))\s*$', line)
+        if not m:
+            continue
+        flags, name = m.group(1).lower(), m.group(2) or m.group(3) or ""
+        last = re.split(r"[./]", name.lower())[-1]
+        if (name.upper() == "INBOX" or any(f in flags for f in ("\\noselect", "\\sent", "\\drafts"))
+                or last in ("sent", "sent items", "sent messages", "drafts")):
+            continue
+        names.append(name)
+    return names
+
+
 def sync(cfg, db):
-    contacted = {r["email"]: r for r in db.execute("SELECT * FROM p WHERE status IN ('sent','followed') AND email<>''")}
+    """Record replies and bounces. Returns False when the mailbox could not be read completely,
+    so the caller can hold back the follow-ups instead of writing to someone who already answered."""
+    contacted = {r["email"].lower(): r for r in db.execute(
+        "SELECT * FROM p WHERE status IN ('sent','followed') AND email<>''")}
     if not contacted:
-        return
+        return True
     try:
         conn = imap_login(cfg)
     except (OSError, imaplib.IMAP4.error) as exc:
         log(f"sync: inbox not reachable ({str(exc)[:100]})")
-        return
+        return False
     replies = bounces = 0
+    complete = True
+    own = cfg["sender"]["email"].lower()
+    by_site = {r["domain"]: r for r in contacted.values() if not in_list(r["email"].split("@")[1], FREE_MAIL)}
+    # People often answer from another address than the one we wrote to, so the thread decides first.
+    by_msgid = {r["msgid"].strip(): r for r in contacted.values() if r["msgid"]}
+    by_subject = {}
+    for r in contacted.values():
+        by_subject.setdefault(plain_subject(r["subject"])[0], []).append(r)
+    since = (dt.date.today() - dt.timedelta(days=45)).strftime("%d-%b-%Y")
     try:
-        conn.select("INBOX", readonly=True)
-        since = (dt.date.today() - dt.timedelta(days=21)).strftime("%d-%b-%Y")
-        _, data = conn.search(None, "SINCE", since)
-        by_site = {r["domain"]: r for r in contacted.values() if not in_list(r["email"].split("@")[1], FREE_MAIL)}
-        for mid in data[0].split():
-            _, parts = conn.fetch(mid, "(BODY.PEEK[])")
-            if not parts or not isinstance(parts[0], tuple):
-                continue
-            msg = email.message_from_bytes(parts[0][1])
-            sender = email.utils.parseaddr(msg.get("From", ""))[1].lower()
-            text = msg_text(msg)
-            if re.match(r"(mailer-daemon|postmaster)@", sender):
-                for addr, r in contacted.items():
-                    if addr in text.lower():
-                        bounces += db.execute("UPDATE p SET status='bounced' WHERE id=? AND status IN ('sent','followed')",
-                                              (r["id"],)).rowcount
-                continue
-            r = contacted.get(sender) or by_site.get(site_key("http://" + sender.split("@")[-1]))
-            if not r:
-                continue
-            fresh = text.split("\nOn ")[0][:600]
-            status = "dnc" if STOP_RE.search(fresh) else "replied"
-            if status == "dnc":
-                with open(HERE / "dnc.txt", "a", encoding="utf-8") as fh:
-                    fh.write(sender + "\n")
-            replies += db.execute("UPDATE p SET status=?,reply=? WHERE id=? AND status IN ('sent','followed')",
-                                  (status, fresh.strip()[:400], r["id"])).rowcount
-        db.commit()
+        for folder in reply_folders(conn):
+            try:
+                typ, data = conn.select('"' + folder + '"', readonly=True)
+                if typ != "OK":
+                    raise imaplib.IMAP4.error(f"select {typ}")
+                _, data = conn.search(None, "SINCE", since)
+                mids = (data[0] or b"").split()
+                heads = []
+                for i in range(0, len(mids), 200):  # one request per 200 mails, not one per mail
+                    _, parts = conn.fetch(b",".join(mids[i:i + 200]).decode(),
+                                          "(BODY.PEEK[HEADER.FIELDS (FROM SUBJECT IN-REPLY-TO REFERENCES)])")
+                    heads += [(x[0].split()[0], email.message_from_bytes(x[1])) for x in parts or [] if isinstance(x, tuple)]
+                if len(heads) < len(mids):
+                    complete = False
+                for mid, head in heads:
+                    sender = email.utils.parseaddr(str(head.get("From", "")))[1].lower()
+                    if sender == own:
+                        continue
+                    bounce = re.match(r"(mailer-daemon|postmaster)@", sender)
+                    r = None
+                    if not bounce:
+                        ids = MSGID_RE.findall(f"{head.get('In-Reply-To', '')} {head.get('References', '')}")
+                        r = next((by_msgid[i] for i in ids if i in by_msgid), None)
+                        r = r or contacted.get(sender) or by_site.get(site_key("http://" + sender.split("@")[-1]))
+                        if not r:  # mail programs that drop the thread headers: same subject, only one candidate
+                            subject, is_reply = plain_subject(head.get("Subject"))
+                            same = by_subject.get(subject, []) if is_reply and subject else []
+                            r = same[0] if len(same) == 1 else None
+                        if not r:
+                            continue
+                    _, parts = conn.fetch(mid, "(BODY.PEEK[])")
+                    if not parts or not isinstance(parts[0], tuple):
+                        complete = False
+                        continue
+                    text = msg_text(email.message_from_bytes(parts[0][1]))
+                    if bounce:
+                        for addr, row in contacted.items():
+                            if addr in text.lower():
+                                bounces += db.execute("UPDATE p SET status='bounced' WHERE id=? AND status IN ('sent','followed')",
+                                                      (row["id"],)).rowcount
+                        continue
+                    fresh = text.split("\nOn ")[0][:600]
+                    status = "dnc" if STOP_RE.search(fresh) else "replied"
+                    changed = db.execute("UPDATE p SET status=?,reply=? WHERE id=? AND status IN ('sent','followed')",
+                                         (status, fresh.strip()[:400], r["id"])).rowcount
+                    replies += changed
+                    if changed and status == "dnc":
+                        with open(HERE / "dnc.txt", "a", encoding="utf-8") as fh:
+                            fh.write("".join(a + "\n" for a in sorted({sender, r["email"].lower()})))
+            except imaplib.IMAP4.abort:
+                raise
+            except imaplib.IMAP4.error as exc:
+                complete = False
+                log(f"sync: folder {folder} not read ({str(exc)[:80]})")
+    except (OSError, imaplib.IMAP4.error) as exc:
+        complete = False
+        log(f"sync: stopped early ({str(exc)[:100]})")
     finally:
+        db.commit()
         try:
             conn.logout()
         except (OSError, imaplib.IMAP4.error):
             pass
     log(f"sync: {replies} new replies, {bounces} new bounces")
+    return complete
 
 
 def verify_links(cfg, db):
@@ -1093,7 +1172,7 @@ def cmd_run():
     db = open_db()
     note = ""
     try:
-        sync(cfg, db)
+        inbox_read = sync(cfg, db)
         ingest(db)
         uber_pull(cfg, db, st)
         ready = db.execute("SELECT COUNT(*) FROM p WHERE status IN ('new','qualified')").fetchone()[0]
@@ -1114,7 +1193,9 @@ def cmd_run():
                 log(f"check {res}: {row['url'][:110]}")
         for row in db.execute("SELECT * FROM p WHERE status='qualified' AND (body IS NULL OR reason='template') ORDER BY (body IS NULL) DESC, id LIMIT 8").fetchall():
             write_email(cfg, db, row)
-        note = send_due(cfg, db, st, dnc)
+        if not inbox_read:  # someone may have answered: no reminders until the mailbox is readable again
+            log("follow-ups held back: mailbox not fully read")
+        note = send_due(cfg, db, st, dnc, followups=inbox_read)
         verify_links(cfg, db)
     except Exception as exc:  # the next hourly run starts clean
         note = f"ERROR {type(exc).__name__}: {str(exc)[:160]}"
